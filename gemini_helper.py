@@ -2,7 +2,10 @@ import os
 import google.generativeai as genai
 
 # Configure Gemini API - Replace with your actual API key
-GEMINI_API_KEY = "AIzaSyAfuflbwYAFZei4B8gaCyCKnvNUewyK4Dk"  # Replace this with your key
+from dotenv import load_dotenv
+load_dotenv()
+
+GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
 if GEMINI_API_KEY:
     genai.configure(api_key=GEMINI_API_KEY)
 
@@ -19,7 +22,7 @@ def generate_medical_report(scan_type, label, confidence):
         HTML formatted medical report
     """
     try:
-        if not GEMINI_API_KEY or GEMINI_API_KEY == "AIzaSyAfuflbwYAFZei4B8gaCyCKnvNUewyK4Dk":
+        if not GEMINI_API_KEY:
             return f"""
             <div class="medical-report">
                 <h3>📋 Medical Analysis Report</h3>
@@ -62,7 +65,8 @@ Keep the tone professional but understandable for patients. Format with clear se
         report_text = response.text
         
         # Convert markdown-style formatting to HTML
-        report_text = report_text.replace('**', '<strong>').replace('**', '</strong>')
+        import markdown
+        report_text = markdown.markdown(report_text)
         report_text = report_text.replace('*', '<em>').replace('*', '</em>')
         report_text = report_text.replace('\n\n', '</p><p>')
         report_text = report_text.replace('\n', '<br>')
